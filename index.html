@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>v1.0.0: XenoPlayer_Prototype</title>
+  <style>
+    body, html {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background-color: #000; overflow: hidden;
+      font-family: 'Malgun Gothic', sans-serif;
+    }
+
+    .video-container {
+      position: relative; width: 100%; height: 100%;
+      display: flex; justify-content: center; align-items: center;
+      background-color: #000;
+    }
+
+    /* 우측 상단 플레이어 버전 타이틀 (슬림 스타일) */
+    .player-title {
+      position: absolute; top: 30px; right: 40px;
+      color: rgba(255, 255, 255, 0.8); font-size: clamp(16px, 1.8vw, 24px);
+      font-weight: normal; letter-spacing: 1px; z-index: 20; pointer-events: none; 
+    }
+
+    /* 스플래시 인트로 화면 */
+    .intro-screen {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background-color: #1a1a1a; display: flex; flex-direction: column; 
+      justify-content: center; align-items: center; z-index: 50; color: white;
+    }
+
+    .intro-title { font-size: clamp(28px, 4vw, 48px); font-weight: bold; margin: 0; letter-spacing: 0.5px; }
+
+    .start-btn {
+      padding: 15px 40px; font-size: 24px; font-weight: bold;
+      background-color: #f1c40f; color: #000; border: none; border-radius: 8px;
+      cursor: pointer; transition: transform 0.2s; margin-top: 30px;
+    }
+    .start-btn:hover { transform: scale(1.05); }
+
+    video { width: 100%; height: 100%; object-fit: contain; cursor: pointer; display: none; }
+
+    /* 하단 와이드 자막 푸터 바 */
+    .subtitle-box {
+      position: absolute; bottom: 0; left: 0; width: 100%; box-sizing: border-box;
+      background-color: rgba(0, 0, 0, 0.7); color: white;
+      padding: 4vh 6vw 6vh 6vw; border-radius: 0;
+      font-size: clamp(32px, 5.0vw, 72px); font-weight: bold; text-align: center;
+      z-index: 10; display: none; 
+    }
+
+    /* 필수 교육용 영단어 하이라이트 스타일 (노란색) */
+    .highlight {
+      color: #f1c40f;
+      text-shadow: 0px 3px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    /* 우하단 컨트롤러 레이아웃 */
+    .subtitle-controls {
+      position: absolute; right: 25px; bottom: 15px;
+      display: flex; align-items: center; gap: 12px;
+    }
+
+    .time-display {
+      color: #bbb; font-size: clamp(14px, 1.4vw, 18px); font-family: monospace; margin-right: 5px;
+    }
+
+    /* 균등 정렬 미니 버튼 세트 */
+    .sub-btn {
+      background-color: rgba(255, 255, 255, 0.15); color: white; border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 4px; font-weight: bold; cursor: pointer; transition: all 0.2s; pointer-events: auto; 
+      width: clamp(50px, 5vw, 70px); height: clamp(30px, 3vw, 40px); font-size: clamp(13px, 1.3vw, 16px);
+      display: flex; justify-content: center; align-items: center;
+    }
+    .sub-btn:hover { background-color: rgba(255, 255, 255, 0.35); border-color: white; }
+    .nav-btn { background-color: rgba(255, 255, 255, 0.25); }
+
+    /* [All] 50% 반투명 대형 스크립트 팝업창 */
+    .all-popup {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 50%; height: 65%; background-color: rgba(0, 0, 0, 0.5); 
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 16px;
+      z-index: 30; display: none; flex-direction: column; padding: 30px; box-sizing: border-box;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+
+    .popup-header {
+      display: flex; justify-content: flex-end; align-items: center; gap: 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15); padding-bottom: 15px; margin-bottom: 15px;
+    }
+
+    .script-content { flex: 1; overflow-y: auto; padding-right: 10px; }
+
+    .script-line {
+      color: #ccc; font-size: clamp(16px, 1.8vw, 26px); font-weight: bold;
+      padding: 10px 15px; margin-bottom: 6px; border-radius: 8px; cursor: pointer; transition: all 0.2s;
+    }
+    .script-line:hover { background-color: rgba(255, 255, 255, 0.15); color: white; }
+
+    /* 대본 내 실시간 재생 문장 오렌지 마커 */
+    .script-line.current-playing {
+      background-color: rgba(230, 126, 34, 0.4); color: #fff; border-left: 5px solid #e67e22;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="video-container" id="Container">
+    <div class="intro-screen" id="introScreen">
+      <h1 class="intro-title">XenoPlayer Prototype 1.0</h1>
+      <button class="start-btn" id="startBtn">영상 시작하기</button>
+    </div>
+
+    <div class="player-title">XenoPlayer v1.0</div>
+
+    <video id="my" src="test.mp4" playsinline></video>
+    
+    <div id="subtitleBox" class="subtitle-box">
+      <div id="subtitleText"></div>
+      <div class="subtitle-controls">
+        <span id="timeDisplay" class="time-display">00:00 / 00:00</span>
+        <button id="prevBtn" class="sub-btn nav-btn">이전</button>
+        <button id="langBtn" class="sub-btn">한</button>
+        <button id="allBtn" class="sub-btn">All</button>
+        <button id="nextBtn" class="sub-btn nav-btn">다음</button>
+      </div>
+    </div>
+
+    <div id="allPopup" class="all-popup">
+      <div class="popup-header">
+        <span id="popupTimeDisplay" class="time-display">00:00 / 00:00</span>
+        <button id="popupLangBtn" class="sub-btn">한</button>
+        <button id="closeBtn" class="sub-btn" style="width: 60px; background-color: #e74c3c; border-color: #c0392b;">닫기</button>
+      </div>
+      <div id="scriptContent" class="script-content"></div>
+    </div>
+  </div>
+
+  <script>
+    const Container = document.getElementById('Container');
+    const introScreen = document.getElementById('introScreen');
+    const startBtn = document.getElementById('startBtn');
+    const video = document.getElementById('my');
+    const subtitleBox = document.getElementById('subtitleBox');
+    const subtitleText = document.getElementById('subtitleText');
+    const timeDisplay = document.getElementById('timeDisplay');
+    const popupTimeDisplay = document.getElementById('popupTimeDisplay');
+    const langBtn = document.getElementById('langBtn');
+    const popupLangBtn = document.getElementById('popupLangBtn');
+    const allBtn = document.getElementById('allBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const allPopup = document.getElementById('allPopup');
+    const scriptContent = document.getElementById('scriptContent');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    let currentLanguage = 'en';
+
+    // 💡 감독님이 수작업으로 한 땀 한 땀 다듬어주신 정밀 싱크 대본 데이터 완벽 복원!
+    const subtitleData = [
+      { start: 0.0,  end: 5.0,  en: { text: "Do you know Egypt?", highlight: "Egypt" }, ko: { text: "여러분은 이집트를 아나요?", highlight: "이집트를" } },
+      { start: 5.0,  end: 8.0,  en: { text: "It is a hot and big country.", highlight: "country" }, ko: { text: "그곳은 덥고 큰 나라예요.", highlight: "나라예요." } },
+      { start: 8.0,  end: 12.0, en: { text: "A very long river runs there.", highlight: "river" }, ko: { text: "거기엔 아주 긴 강이 흘러요.", highlight: "강이" } },
+      { start: 12.0, end: 14.0, en: { text: "It is the Nile.", highlight: "Nile" }, ko: { text: "그건 나일강이에요.", highlight: "나일강이에요." } },
+      { start: 14.0, end: 22.0, en: { text: "Many people live near the river.", highlight: "river" }, ko: { text: "많은 사람들이 그 강 근처에 살아요.", highlight: "강" } },
+      { start: 22.0, end: 25.0, en: { text: "Their kings are the Pharaohs.", highlight: "kings" }, ko: { text: "그들의 왕은 파라오예요.", highlight: "파라오예요." } },
+      { start: 25.0, end: 29.0, en: { text: "People build big pyramids for them.", highlight: "pyramids" }, ko: { text: "사람들은 그들을 위해 큰 피라미드를 지어요.", highlight: "피라미드를" } },
+      { start: 29.0, end: 33.0, en: { text: "How do people move big stones?", highlight: "move" }, ko: { text: "사람들은 어떻게 큰 돌들을 옮길까요?", highlight: "돌들을" } },
+      { start: 33.0, end: 36.0, en: { text: "How do they build big pyramids?", highlight: "build" }, ko: { text: "그들은 어떻게 큰 피라미드를 지을까요?", highlight: "지을까요?" } },
+      { start: 36.0, end: 42.0, en: { text: "Let's learn their secrets together!", highlight: "secrets" }, ko: { text: "그들의 비밀을 함께 배워 봐요!", highlight: "비밀을" } }
+    ];
+
+    function formatTime(seconds) {
+      if (isNaN(seconds)) return "00:00";
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    startBtn.addEventListener('click', async () => {
+      introScreen.style.display = 'none';
+      video.style.display = 'block';
+      subtitleBox.style.display = 'block';
+      
+      try { await video.play(); } catch (error) { console.error(error); }
+
+      try {
+        if (Container.requestFullscreen) { await Container.requestFullscreen(); }
+        else if (Container.webkitRequestFullscreen) { await Container.webkitRequestFullscreen(); }
+        else if (Container.msRequestFullscreen) { await Container.msRequestFullscreen(); }
+      } catch (error) { console.warn(error); }
+    });
+
+    function getCurrentSubtitleIndex() {
+      const currentTime = video.currentTime;
+      return subtitleData.findIndex(sub => currentTime >= sub.start && currentTime <= sub.end);
+    }
+
+    function getRenderedText(subObj) {
+      const langData = subObj[currentLanguage];
+      const regex = new RegExp(`(${langData.highlight.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'g');
+      return langData.text.replace(regex, `<span class="highlight">$1</span>`);
+    }
+
+    function buildPopupScript() {
+      scriptContent.innerHTML = "";
+      const currentTime = video.currentTime;
+
+      subtitleData.forEach((sub, index) => {
+        const lineDiv = document.createElement('div');
+        lineDiv.className = 'script-line';
+        lineDiv.innerHTML = getRenderedText(sub);
+
+        if (currentTime >= sub.start && currentTime <= sub.end) {
+          lineDiv.classList.add('current-playing');
+        }
+
+        lineDiv.addEventListener('click', () => {
+          video.currentTime = sub.start;
+          video.play();
+          buildPopupScript(); 
+        });
+
+        scriptContent.appendChild(lineDiv);
+      });
+    }
+
+    function renderSubtitle() {
+      const currentTime = video.currentTime;
+      const currentSub = subtitleData.find(sub => currentTime >= sub.start && currentTime <= sub.end);
+      if (currentSub) subtitleText.innerHTML = getRenderedText(currentSub);
+      else subtitleText.innerHTML = "";
+    }
+
+    video.addEventListener('timeupdate', () => {
+      const currentFormated = formatTime(video.currentTime);
+      const totalFormated = formatTime(video.duration);
+      timeDisplay.innerText = `${currentFormated} / ${totalFormated}`;
+      popupTimeDisplay.innerText = `${currentFormated} / ${totalFormated}`;
+      renderSubtitle();
+
+      if (allPopup.style.display === 'flex') {
+        const lines = scriptContent.getElementsByClassName('script-line');
+        subtitleData.forEach((sub, index) => {
+          if (lines[index]) {
+            if (video.currentTime >= sub.start && video.currentTime <= sub.end) {
+              lines[index].classList.add('current-playing');
+            } else {
+              lines[index].classList.remove('current-playing');
+            }
+          }
+        });
+      }
+    });
+
+    video.addEventListener('click', () => {
+      if (video.paused) { video.play(); } else { video.pause(); }
+    });
+
+    function syncLanguageToggle() {
+      if (currentLanguage === 'en') {
+        currentLanguage = 'ko';
+        langBtn.innerText = '영';
+        popupLangBtn.innerText = '영';
+      } else {
+        currentLanguage = 'en';
+        langBtn.innerText = '한';
+        popupLangBtn.innerText = '한';
+      }
+      renderSubtitle();
+      if (allPopup.style.display === 'flex') buildPopupScript();
+    }
+
+    langBtn.addEventListener('click', (e) => { e.stopPropagation(); syncLanguageToggle(); });
+    popupLangBtn.addEventListener('click', (e) => { e.stopPropagation(); syncLanguageToggle(); });
+
+    allBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      subtitleBox.style.display = 'none'; 
+      allPopup.style.display = 'flex';     
+      buildPopupScript();
+    });
+
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      allPopup.style.display = 'none';    
+      subtitleBox.style.display = 'block'; 
+      renderSubtitle();
+    });
+
+    prevBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      let currentIndex = getCurrentSubtitleIndex();
+      if (currentIndex === -1) currentIndex = subtitleData.findIndex(sub => video.currentTime < sub.start) - 1;
+      if (currentIndex > 0) video.currentTime = subtitleData[currentIndex - 1].start;
+      else video.currentTime = 0;
+      video.play();
+    });
+
+    nextBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const currentIndex = getCurrentSubtitleIndex();
+      if (currentIndex !== -1 && currentIndex < subtitleData.length - 1) video.currentTime = subtitleData[currentIndex + 1].start;
+      else if (currentIndex === -1) {
+        const nextSub = subtitleData.find(sub => video.currentTime < sub.start);
+        if (nextSub) video.currentTime = nextSub.start;
+      }
+      video.play();
+    });
+  </script>
+
+</body>
+</html>
