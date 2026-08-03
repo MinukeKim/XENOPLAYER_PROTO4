@@ -115,7 +115,7 @@
 
     <div class="player-title">XenoPlayer v1.0</div>
 
-    <video id="my" src="test.mp4" playsinline></video>
+    <video id="my" src="1-1_Chant.mp4" playsinline></video>
     
     <div id="subtitleBox" class="subtitle-box">
       <div id="subtitleText"></div>
@@ -159,18 +159,20 @@
     let currentLanguage = 'en';
 
     // 💡 감독님이 수작업으로 한 땀 한 땀 다듬어주신 정밀 싱크 대본 데이터 완벽 복원!
-    const subtitleData = [
-      { start: 0.0,  end: 5.0,  en: { text: "Do you know Egypt?", highlight: "Egypt" }, ko: { text: "여러분은 이집트를 아나요?", highlight: "이집트를" } },
-      { start: 5.0,  end: 8.0,  en: { text: "It is a hot and big country.", highlight: "country" }, ko: { text: "그곳은 덥고 큰 나라예요.", highlight: "나라예요." } },
-      { start: 8.0,  end: 12.0, en: { text: "A very long river runs there.", highlight: "river" }, ko: { text: "거기엔 아주 긴 강이 흘러요.", highlight: "강이" } },
-      { start: 12.0, end: 14.0, en: { text: "It is the Nile.", highlight: "Nile" }, ko: { text: "그건 나일강이에요.", highlight: "나일강이에요." } },
-      { start: 14.0, end: 22.0, en: { text: "Many people live near the river.", highlight: "river" }, ko: { text: "많은 사람들이 그 강 근처에 살아요.", highlight: "강" } },
-      { start: 22.0, end: 25.0, en: { text: "Their kings are the Pharaohs.", highlight: "kings" }, ko: { text: "그들의 왕은 파라오예요.", highlight: "파라오예요." } },
-      { start: 25.0, end: 29.0, en: { text: "People build big pyramids for them.", highlight: "pyramids" }, ko: { text: "사람들은 그들을 위해 큰 피라미드를 지어요.", highlight: "피라미드를" } },
-      { start: 29.0, end: 33.0, en: { text: "How do people move big stones?", highlight: "move" }, ko: { text: "사람들은 어떻게 큰 돌들을 옮길까요?", highlight: "돌들을" } },
-      { start: 33.0, end: 36.0, en: { text: "How do they build big pyramids?", highlight: "build" }, ko: { text: "그들은 어떻게 큰 피라미드를 지을까요?", highlight: "지을까요?" } },
-      { start: 36.0, end: 42.0, en: { text: "Let's learn their secrets together!", highlight: "secrets" }, ko: { text: "그들의 비밀을 함께 배워 봐요!", highlight: "비밀을" } }
-    ];
+const subtitleData = [
+  { start: 5.0,  end: 7.0,  en: { text: "Push! Pull! Move the stone.", highlight: "Move" }, ko: { text: "밀어! 당겨! 돌을 옮겨요.", highlight: "돌을" } },
+  { start: 7.0,  end: 11.0,  en: { text: "Push! Pull! Pyramid stone.", highlight: "Pyramid" }, ko: { text: "밀어! 당겨! 피라미드 돌.", highlight: "피라미드" } },
+  { start: 11.0, end: 14.0, en: { text: "Ancient Egypt, desert and river.", highlight: "Ancient" }, ko: { text: "고대 이집트, 사막과 강.", highlight: "고대" } },
+  { start: 14.0, end: 16.0, en: { text: "Nile, people, pharaohs built.", highlight: "built" }, ko: { text: "나일강, 사람들, 파라오가 지었어요.", highlight: "지었어요." } },
+  { start: 16.0, end: 18.0, en: { text: "Push! Pull! Move the stone.", highlight: "Move" }, ko: { text: "밀어! 당겨! 돌을 옮겨요.", highlight: "돌을" } },
+  { start: 18.0, end: 21.0, en: { text: "Push! Pull! Pyramid stone.", highlight: "Pyramid" }, ko: { text: "밀어! 당겨! 피라미드 돌.", highlight: "피라미드" } },
+  { start: 21.0, end: 23.0, en: { text: "Use a tool, use a ramp.", highlight: "ramp" }, ko: { text: "도구를 써요, 경사로를 써요.", highlight: "경사로를" } },
+  { start: 23.0, end: 25.0, en: { text: "Pushing away, pulling close.", highlight: "pulling" }, ko: { text: "밀어내고, 가까이 당겨요.", highlight: "당겨요." } },
+  { start: 25.0, end: 27.5, en: { text: "Smart machines, secret force.", highlight: "machines" }, ko: { text: "똑똑한 기계, 비밀의 힘.", highlight: "똑똑한" } },
+  { start: 27.5, end: 32.0, en: { text: "Lift the stone, build the pyramid.", highlight: "build" }, ko: { text: "돌을 들어 올려, 피라미드를 지어요.", highlight: "피라미드를" } },
+  { start: 32.0, end: 35.0, en: { text: "Push! Pull! Move the stone.", highlight: "Move" }, ko: { text: "밀어! 당겨! 돌을 옮겨요.", highlight: "돌을" } },
+  { start: 35.0, end: 37.0, en: { text: "Push! Pull! Smart!", highlight: "Smart" }, ko: { text: "밀어! 당겨! 똑똑해!", highlight: "똑똑해!" } }
+];
 
     function formatTime(seconds) {
       if (isNaN(seconds)) return "00:00";
